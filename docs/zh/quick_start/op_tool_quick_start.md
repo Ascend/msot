@@ -26,7 +26,7 @@ MindStudio 算子开发工具链包含多种工具。本文档以开发一个简
 
 本教程**仅支持**标准化 CANN 容器环境，不支持裸机、虚拟机或其他非标准容器部署。
 **请按以下指南完成环境安装**，否则可能导致后续操作执行失败。
-👉 **[《昇腾 AI 算子开发工具链学习环境安装指南》](installation_guide.md)**
+👉 **《[昇腾 AI 算子开发工具链学习环境安装指南](installation_guide.md)》**
 
 > **具备公网访问能力的环境预计耗时：约 3 分钟（具体时间受网络状况影响）**
 > 安装完成后，您将获得一个预装所有算子工具、示例代码和依赖库的标准化容器环境。
@@ -255,7 +255,7 @@ Init acl failed. ERROR: 1
 | 现象 | 可能原因 | 处理方式 |
 |------|----------|----------|
 | 超过 30 秒无返回 | NPU 卡繁忙 | 按 Ctrl+C 终止，切换至其他空闲卡重试（指定方法见上文“关于 NPU 设备选择的说明”） |
-| 出现如下 ACL 报错 | NPU 卡异常（硬件故障、驱动问题等）；<br>`/dev/hisi_hdc` 设备异常，比如未挂载、无权限等；<br>内存等系统资源不足 | 解决 NPU 卡故障或更换为正常卡后重试；错误码含义参见 [《ACL 错误码表》](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/850/API/appdevgapi/aclcppdevg_03_1345.html) |
+| 出现如下 ACL 报错 | NPU 卡异常（硬件故障、驱动问题等）；<br>`/dev/hisi_hdc` 设备异常，比如未挂载、无权限等；<br>内存等系统资源不足 | 解决 NPU 卡故障或更换为正常卡后重试；错误码含义参见 《[ACL 错误码表](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/850/API/appdevgapi/aclcppdevg_03_1345.html)》 |
 
 ### 2.4【检测】算子异常检测（msSanitizer）
 
@@ -574,7 +574,7 @@ bash ~/ot_demo/msot/example/quick_start/scripts/restore_demo.sh --project ~/ot_d
 
 **第三步：落地真实业务 —— 从教学走向生产**  
 
-深入研读 [《Ascend C 编程指南（官方教程）》](https://www.hiascend.com/zh/ascend-c?utm_source=cann&utm_medium=article&utm_campaign=alll)，系统掌握多级流水、数据排布、内存管理等核心概念，在此基础上尝试将工具链应用于实际业务算子的开发与调优，逐步构建从原型验证到生产级交付的完整能力。
+深入研读 《[Ascend C 编程指南（官方教程）](https://www.hiascend.com/zh/ascend-c?utm_source=cann&utm_medium=article&utm_campaign=alll)》，系统掌握多级流水、数据排布、内存管理等核心概念，在此基础上尝试将工具链应用于实际业务算子的开发与调优，逐步构建从原型验证到生产级交付的完整能力。
 
 ## 3. FAQ
 
