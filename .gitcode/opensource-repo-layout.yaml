@@ -1,0 +1,18 @@
+project: Ascend/msot
+version: "1.0"
+
+files:
+  - path: "./example/quick_start/msdebug/set_kernel_obj_env.sh"
+    type: examples
+  - path: "./example/quick_start/mskpp/mskpp_demo.py"
+    type: examples
+  - path: "./package/script/cann_uninstall.sh"
+    type: packaging
+  - path: "./package/script/common.sh"
+    type: packaging
+  - path: "./package/script/custom_latest.sh"
+    type: packaging
+  - path: "./package/script/install.sh"
+    type: packaging
+  - path: "./package/script/uninstall.sh"
+    type: packaging
