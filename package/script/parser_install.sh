@@ -968,4 +968,3 @@ fi
 formal_commands_with_lock "$@"
 
 exit 0
-
