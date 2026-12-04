@@ -1,0 +1,27 @@
+# MindStudio-Operator-Tools (most) pre-commit hooks
+# 仅启用通用基础 hook；clang-format/clang-tidy 等 C++ 工具由子仓自管
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: check-yaml
+      - id: check-json
+      - id: detect-private-key
+
+  - repo: https://github.com/codespell-project/codespell
+    rev: v2.3.0
+    hooks:
+      - id: codespell
+        args:
+          - --skip=*.md,*.rst,*.cmake,*.cu,*.cuh,*.pyc,*.so,*.a,*.o,*.pyi
+          - --ignore-words-list=most,mssanitizer,msdebug,msopprof,mskpp,msopgen,mskl,mstx,msoptuner,msopcom,Ascend,Sanitizer,sanitizer,Sanitize,MemSanitizer,AddrSanitizer,ThreadSanitizer,alignchecker,ThreadManager,KernelBinary,HandleKernelBinary,FileMapping,RuntimeContext
+
+  - repo: https://github.com/crate-ci/typos
+    rev: v1.26.0
+    hooks:
+      - id: typos
+        files: \.(sh|cmake|py|txt|yaml|yml|toml|ini)$

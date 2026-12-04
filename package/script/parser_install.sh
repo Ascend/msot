@@ -674,7 +674,7 @@ do_chmod_file_dir() {
     local install_path="$1"
     local filelist_path="$2"
     local package="$3"
-    
+
     foreach_filelist "NA" "change_mod_and_own_files" "$install_path" "copy del" "$filelist_path" "no" "concurrency"
     foreach_filelist "NA" "change_mod_and_own_dirs" "$install_path" "mkdir" "$filelist_path" "reverse" "normal"
 }
