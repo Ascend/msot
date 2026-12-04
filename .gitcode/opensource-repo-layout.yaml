@@ -16,3 +16,21 @@ files:
     type: packaging
   - path: "./package/script/uninstall.sh"
     type: packaging
+  - path: "./test/quick_start/test_chip_env.py"
+    type: test
+  - path: "./test/quick_start/test_entries.py"
+    type: test
+  - path: "./test/quick_start/test_environment.py"
+    type: test
+  - path: "./test/quick_start/test_files.py"
+    type: test
+  - path: "./test/quick_start/test_generated_templates.py"
+    type: test
+  - path: "./test/quick_start/test_modes.py"
+    type: test
+  - path: "./test/quick_start/test_mskpp_logging.py"
+    type: test
+  - path: "./test/quick_start/test_project.py"
+    type: test
+  - path: "./test/quick_start/test_samples.py"
+    type: test
