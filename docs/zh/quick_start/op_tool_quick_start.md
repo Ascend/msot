@@ -74,11 +74,11 @@ cd ~/ot_demo/workspace/mskpp
 
 输出 `Prepare sample successful` 表示执行成功。由于本文为快速入门，聚焦工具使用方法，因此准备了样例脚本，脚本路径见日志回显内容，实际开发时请根据需求自行实现或编辑。
 
-> [!NOTE]说明  
+> [!NOTE]说明
 > 
 > **知识点（可选阅读）：msKPP 的 DSL 语言方案（Domain-Specific Language，领域特定语言）**   
 > 这套类库及接口是专为昇腾性能建模而设计的“方言”，无法仅凭通用 Python 语法直接编写，但用法较简单，稍加学习即可应用。
-> 常规开发流程：先导入 Tensor、Chip 以及算子实现所必需的指令（例如 vadd），通过 `with` 语句进入算子实现代码的上下文，再创建 Tensor 以执行具体操作，详细内容可参考样例脚本中相关注释，其他指令接口说明请参考《[msKPP 工具接口说明](https://gitcode.com/Ascend/mskpp/blob/master/docs/zh/api_reference/mskpp_api_reference.md)》。
+> 常规开发流程：先导入 Tensor、Chip 以及算子实现所必需的指令（例如 vadd），通过 `with` 语句进入算子实现代码的上下文，再创建 Tensor 以执行具体操作，详细内容可参考样例脚本中相关注释，其他指令接口说明请参考《[msKPP工具接口说明](https://gitcode.com/Ascend/mskpp/blob/26.3.0/docs/zh/api_reference/mskpp_api_reference.md)》。
 
 #### 2.2.3 执行性能建模
 
@@ -145,12 +145,13 @@ MSKPP{timestamp}/
 
    回显 `Generation completed` 表示执行成功。如需了解上述命令各参数的详细含义，请参阅 [msOpGen 代码仓库](https://gitcode.com/Ascend/msopgen) 的《使用指南》。
 
-    >[!CAUTION]注意          
-    > 上述命令生成的代码框架中，具体算子的实现为空，无法正常执行加法运算，需按照 [2.3.2 节](#232-实现核心逻辑) 内容进行修改后方可正常运行。 
+    > [!CAUTION]注意
+    > 
+    > 上述命令生成的代码框架中，具体算子的实现为空，无法正常执行加法运算，需按照 [2.3.2 节](#232-实现核心逻辑) 内容进行修改后方可正常运行。
    
 3. 查看生成的结果
 
-    > [!NOTE]说明   
+    > [!NOTE]说明
     > 
     > **知识点（可选阅读）：关键概念**       
     > Host 侧：运行于 CPU 的代码，负责数据预处理、任务调度及算子调用。   
@@ -192,7 +193,7 @@ bash ~/ot_demo/msot/example/quick_start/scripts/prepare_add_demo.sh --project .
 > op_host/add_custom.cpp：实现 Host 侧的 Tiling 计算逻辑与算子原型注册。  
 > op_kernel/add_custom_tiling.h：定义 Tiling 分块策略的数据结构。  
 > op_kernel/add_custom.cpp：实现 Kernel 侧加法算子的具体计算逻辑（GM→UB→向量加法→UB→GM）。   
-> 若需深入理解上述三个文件的功能与协作机制，除参考代码注释外，可阅读<a href="https://www.hiascend.com/developer/blog/details/0239124507827469022" target="_blank">《昇腾 Ascend C 编程入门教程（纯干货）》</a>。  
+> 若需深入理解上述三个文件的功能与协作机制，除参考代码注释外，可阅读<a href="https://www.hiascend.com/developer/blog/details/0239124507827469022" target="_blank">《昇腾 Ascend C 编程入门教程（纯干货）》</a>。
 
 #### 2.3.3 编译与部署算子
 
@@ -255,7 +256,7 @@ Init acl failed. ERROR: 1
 | 现象 | 可能原因 | 处理方式 |
 |------|----------|----------|
 | 超过 30 秒无返回 | NPU 卡繁忙 | 按 Ctrl+C 终止，切换至其他空闲卡重试（指定方法见上文“关于 NPU 设备选择的说明”） |
-| 出现如下 ACL 报错 | NPU 卡异常（硬件故障、驱动问题等）；<br>`/dev/hisi_hdc` 设备异常，比如未挂载、无权限等；<br>内存等系统资源不足 | 解决 NPU 卡故障或更换为正常卡后重试；错误码含义参见 《[ACL 错误码表](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/850/API/appdevgapi/aclcppdevg_03_1345.html)》 |
+| 出现如下 ACL 报错 | NPU 卡异常（硬件故障、驱动问题等）；<br>`/dev/hisi_hdc` 设备异常，比如未挂载、无权限等；<br>内存等系统资源不足 | 解决 NPU 卡故障或更换为正常卡后重试；错误码含义参见《[ACL 错误码表](https://gitcode.com/cann/runtime/blob/9.3.0/docs/zh/api_ref/25-01_aclError.md)》 |
 
 ### 2.4【检测】算子异常检测（msSanitizer）
 
@@ -528,7 +529,7 @@ bash ~/ot_demo/msot/example/quick_start/scripts/restore_demo.sh --project ~/ot_d
 
     > [!NOTE]
     >
-    > 若想体验可视化的图表查看，请参考 <a href="https://gitcode.com/Ascend/msinsight/blob/master/docs/zh/install_guide/mindstudio_insight_install_overview.md" target="_blank">《MindStudio Insight 工具文档》</a>安装 Insight 工具。
+    > 若想体验可视化的图表查看，请参考 <a href="https://gitcode.com/Ascend/msinsight/blob/26.3.0/docs/zh/install_guide/mindstudio_insight_install_overview.md" target="_blank">《MindStudio Insight 工具文档》</a>安装 Insight 工具。
 
 #### 2.6.4 恢复调优准备
 
@@ -566,15 +567,15 @@ bash ~/ot_demo/msot/example/quick_start/scripts/restore_demo.sh --project ~/ot_d
 
 | 工具 | 高级能力说明 |
 |------|--------------|
-| [msKPP](https://gitcode.com/Ascend/mskpp/blob/master/docs/zh/user_guide/mskpp_user_guide.md) | 使用 Cache 命中率、随路转换等建模、多种 Tiling 方案的性能对比分析等。 |
-| [msOpGen](https://gitcode.com/Ascend/msopgen/blob/master/docs/zh/user_guide/msopgen_user_guide.md) | 复杂算子模板定制、多输入多输出算子的工程生成等。 |
-| [msSanitizer](https://gitcode.com/Ascend/mssanitizer/blob/master/docs/zh/user_guide/mssanitizer_user_guide.md) | 竞争条件检测、同步异常诊断、未初始化变量检查等更多检测模式。 |
-| [msDebug](https://gitcode.com/Ascend/msdebug/blob/master/docs/zh/user_guide/msdebug_user_guide.md) | 内存查看、核切换、解析 Core dump 文件等高级调试技巧。 |
-| [msOpProf](https://gitcode.com/Ascend/msopprof/blob/master/docs/zh/user_guide/msopprof_user_guide.md) | 结合 [MindStudio Insight](https://gitcode.com/Ascend/msinsight/blob/master/docs/zh/install_guide/mindstudio_insight_install_overview.md) 进行可视化性能分析，包括计算内存热力图、Cache 热力图及代码热点图。 |
+| [msKPP](https://gitcode.com/Ascend/mskpp/blob/26.3.0/docs/zh/user_guide/mskpp_user_guide.md) | 使用 Cache 命中率、随路转换等建模、多种 Tiling 方案的性能对比分析等。 |
+| [msOpGen](https://gitcode.com/Ascend/msopgen/blob/26.3.0/docs/zh/user_guide/msopgen_user_guide.md) | 复杂算子模板定制、多输入多输出算子的工程生成等。 |
+| [msSanitizer](https://gitcode.com/Ascend/mssanitizer/blob/26.3.0/docs/zh/user_guide/mssanitizer_user_guide.md) | 竞争条件检测、同步异常诊断、未初始化变量检查等更多检测模式。 |
+| [msDebug](https://gitcode.com/Ascend/msdebug/blob/26.3.0/docs/zh/user_guide/msdebug_user_guide.md) | 内存查看、核切换、解析 Core dump 文件等高级调试技巧。 |
+| [msOpProf](https://gitcode.com/Ascend/msopprof/blob/26.3.0/docs/zh/user_guide/msopprof_user_guide.md) | 结合 [MindStudio Insight](https://gitcode.com/Ascend/msinsight/blob/26.3.0/docs/zh/install_guide/mindstudio_insight_install_overview.md) 进行可视化性能分析，包括计算内存热力图、Cache 热力图及代码热点图。 |
 
 **第三步：落地真实业务 —— 从教学走向生产**  
 
-深入研读 《[Ascend C 编程指南（官方教程）](https://www.hiascend.com/zh/ascend-c?utm_source=cann&utm_medium=article&utm_campaign=alll)》，系统掌握多级流水、数据排布、内存管理等核心概念，在此基础上尝试将工具链应用于实际业务算子的开发与调优，逐步构建从原型验证到生产级交付的完整能力。
+深入研读《[Ascend C 编程指南（官方教程）](https://www.hiascend.com/zh/ascend-c?utm_source=cann&utm_medium=article&utm_campaign=alll)》，系统掌握多级流水、数据排布、内存管理等核心概念，在此基础上尝试将工具链应用于实际业务算子的开发与调优，逐步构建从原型验证到生产级交付的完整能力。
 
 ## 3. FAQ
 

@@ -39,7 +39,7 @@
 
 ```bash
 cd ~
-git clone https://gitcode.com/Ascend/msot.git
+git clone https://gitcode.com/Ascend/msot.git -b 26.3.0
 ```
 
 #### 2.3.2 执行编译
@@ -93,7 +93,7 @@ chmod +x ascend-mindstudio-operator-tools_*.run
 [mindstudio-operator-tools] [2026-03-02 12:16:42] [INFO]: mindstudio-operator-tools package install success! The new version takes effect immediately.
 ```
 
-> [!NOTE] 
+> [!NOTE]
 > 
 > **安装路径说明**
 > 
