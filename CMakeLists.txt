@@ -26,7 +26,7 @@ endif()
 if (${CMAKE_INSTALL_PREFIX} STREQUAL "/usr/local" OR ${CMAKE_INSTALL_PREFIX} STREQUAL "/usr" OR NOT DEFINED CMAKE_INSTALL_PREFIX)
     set(CMAKE_INSTALL_PREFIX ${ROOT_DIR}/output CACHE STRING "install prefix" FORCE)
     message(STATUS "No install prefix selected, default to ${CMAKE_INSTALL_PREFIX}")
-endif() 
+endif()
 file(MAKE_DIRECTORY ${CMAKE_INSTALL_PREFIX})
 
 option(BUILD_TESTS "build unit tests" OFF)
@@ -81,24 +81,27 @@ foreach(TOOL_NAME IN LISTS MSOT_VALID_TOOLS)
         message(STATUS "Skip msOT sub-tool target: ${TOOL_NAME}")
     endif()
 endforeach()
+if(MSOT_NO_GIT AND TARGET package_msopprof AND TARGET package_mssanitizer)
+    add_dependencies(package_mssanitizer package_msopprof)
+endif()
 
 # 根据构建环境信息生成scene.info
 string(TOLOWER "${CMAKE_SYSTEM_NAME}" SYSTEM)
 set(ENV_INFO "os=${SYSTEM}\narch=${CMAKE_SYSTEM_PROCESSOR}")
 file(WRITE "${CMAKE_INSTALL_PREFIX}/scene.info" "${ENV_INFO}")
 
-                
+
 # 读取version.info，并从中获取包名及版本信息
 file(READ "${ROOT_DIR}/package/conf/version.info" FILE_CONTENT)
 if(FILE_CONTENT MATCHES "\\[PACKAGE\\]([^\\[]+)")
     set(TMP_SECTION "${CMAKE_MATCH_1}")
-    
+
     # 提取 name
     if(TMP_SECTION MATCHES "Name=([^\n]+)")
         string(STRIP "${CMAKE_MATCH_1}" NAME)
         message(STATUS "Name: ${NAME}")
     endif()
-    
+
     # 提取 version
     if(TMP_SECTION MATCHES "Version=([^\\n]+)")
         string(STRIP "${CMAKE_MATCH_1}" PACKAGE_VERSION)
