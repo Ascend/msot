@@ -113,7 +113,7 @@ Parameters:
 | --- | --- |
 | -t ${IMG_TAG} | Specifies the tag of the built image. |
 | --force | Forces a rebuild, avoiding the reuse of intermediate states that do not meet expectations. |
-| -c <URL> | Specifies the download URL of the CANN run package. Pass two CANN packages: `toolkit` and `ops`. |
+| -c \<URL\> | Specifies the download URL of the CANN run package. Pass two CANN packages: `toolkit` and `ops`. |
 
 > [!CAUTION]Caution
 >

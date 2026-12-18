@@ -20,22 +20,20 @@ The MindStudio operator development toolchain provides tools for the entire oper
 
 ## 2. Procedure
 
-### 2.1 [Environment] Essential Environment Preparation (Mandatory Prerequisite)
-
-🛑 **This section is a mandatory prerequisite. Skipping it will cause many subsequent operations to fail.**
-This tutorial **supports only** standardized CANN container environments. Bare-metal, virtual machine, or other non-standard container deployments are not supported.
+### 2.1 Essential Environment Preparation
 
 #### 2.1.1 Installing the CANN Container Environment
 
-**Complete the environment installation strictly according to the following guide:**  
+This tutorial **supports only** standardized CANN container environments. Bare-metal, virtual machine, and other non-standard container deployments are not supported.
+**Complete the environment installation as described in the following guide**. Otherwise, subsequent operations may fail.
 👉 **[Ascend AI Operator Development Toolchain Learning Environment Installation Guide](installation_guide.md)**
 
-> **Estimated time for an environment with public network access: about 3 minutes (the exact time depends on network conditions)**  
+> **Estimated time for an environment with public network access: about 3 minutes (the exact time depends on network conditions)**
 > After the installation is complete, you will obtain a standardized container environment with all operator tools, sample code, and dependent libraries preinstalled.
 
 #### 2.1.2 Checking the Environment
 
-Before starting the hands-on steps, run the following commands in Bash inside the container, with the CANN environment loaded, to set the variable and check the environment:
+In the container with the CANN environment loaded, run the following commands in Bash to set the variable and check the environment:
 
 ```bash
 source ~/ot_demo/msot/example/quick_start/scripts/set_chip_soc_env.sh &&
@@ -44,16 +42,16 @@ bash ~/ot_demo/msot/example/quick_start/scripts/check_env.sh --task core
 
 The message `Environment check successful, summary 0 failure(s).` indicates that the check passed.
 
-🚀 **Run all subsequent steps inside the container. Follow the sections in order when working through the complete tutorial, because later steps reuse artifacts produced earlier.**
+🚀 **All subsequent hands-on steps run inside the container. Because the artifacts produced during this quick start are reused, follow the sections in this document in order.**
 
 ### 2.2 [Design] Operator Modeling Design (msKPP)
 
 Start by designing the operator algorithm. msKPP provides fast performance modeling to estimate performance without executing the operator on hardware and assess the feasibility of an implementation. Follow these steps to use the tool:
 
 > [!NOTE]
+> 
 > **msKPP Tool Principles**
->
-> msKPP includes Python libraries designed for Ascend. Import the relevant modules, then write and run a Python script to generate performance analysis files and modeling results.
+> msKPP includes a set of Python class libraries designed for Ascend. Import the relevant modules, then write and run a Python script to generate performance analysis files and modeling results.
 
 #### 2.2.1 Checking the Environment
 
@@ -67,21 +65,20 @@ The message `Environment check successful` indicates that the check passed and y
 
 #### 2.2.2 Developing the Modeling Script
 
-1. Prepare the workspace and modeling sample.
+1. Prepare the sub-workspace and modeling sample.
 
-    ```bash
+```bash
     bash ~/ot_demo/msot/example/quick_start/scripts/prepare_sample.sh --sample mskpp --dest ~/ot_demo/workspace/mskpp
     cd ~/ot_demo/workspace/mskpp
-    ```
+```
 
-    The message `Prepare sample successful` indicates success. This quick start focuses on tool usage and provides a sample script; its path is printed in the log. For actual development, implement or edit the script to meet your requirements.
+    The message `Prepare sample successful` indicates success. This quick start focuses on tool usage and provides a sample script. Its path is printed in the log. For actual development, implement or edit the script to meet your requirements.
 
 > [!NOTE]
+> 
 > **Background (Optional): The msKPP Domain-Specific Language (DSL)**
->
-> These libraries and interfaces form a DSL designed for Ascend performance modeling. Using them requires familiarity with their APIs in addition to general Python syntax, but you can get started with a brief introduction.
->
-> A typical workflow imports `Tensor`, `Chip`, and the required instructions, such as `vadd`, enters the operator implementation context using a `with` statement, and creates tensors to perform the operations. See the sample script comments for details and the [msKPP API Reference](https://gitcode.com/Ascend/mskpp/blob/master/docs/en/api_reference/mskpp_api_reference.md) for other instruction interfaces.
+> These libraries and interfaces form a DSL designed for Ascend performance modeling. You cannot write them using only general Python syntax, but the usage is simple and you can apply them after a brief study.
+> A typical development process imports `Tensor`, `Chip`, and the required instructions (for example, `vadd`), enters the operator implementation context using a `with` statement, and creates tensors to perform the operations. See the comments in the sample script for details, and see the [msKPP API Reference](https://gitcode.com/Ascend/mskpp/blob/26.3.0/docs/en/api_reference/mskpp_api_reference.md) for other instruction interfaces.
 
 #### 2.2.3 Executing Performance Modeling
 
@@ -106,13 +103,13 @@ MSKPP{timestamp}/
 
 Taking `Instruction_statistic.csv` as an example, its content is as follows:
 
-| Instruction  | Duration(us) | Cycle | Size(B) | Ops  |
+| Instruction  | Duration(μs) | Cycle | Size(Byte) | Ops  |
 |:--------------:|:--------------:|:-------:|:---------:|:------:|
 | MOV-GM_TO_UB |    0.3081    |  570  |  6144   |  -   |
 |     VADD     |    0.0135    |  25   |    -    | 1536 |
 | MOV-UB_TO_GM |    0.4254    |  787  |  3072   |  -   |
 
-From the above content, it can be seen that MOV-UB_TO_GM (moving from UB to GM) has the longest duration and the highest number of instruction cycles, making it a major bottleneck that requires focused attention during performance optimization. In actual development, if such memory transfer time is found to account for an excessively high proportion, priority should be given to optimizing data reuse (Tiling) or using more efficient transfer instructions.
+As shown in the preceding table, MOV-UB_TO_GM (moving data from UB to GM) has the longest duration and the highest number of instruction cycles, making it the primary bottleneck that requires focused attention during performance optimization. In actual development, if such memory transfer time accounts for an excessively high proportion, prioritize optimizing data reuse (Tiling) or using more efficient transfer instructions.
 
 ### 2.3 [Development] Building the Operator Project (msOpGen)
 
@@ -120,42 +117,43 @@ After designing the algorithm, implement the operator. Operator projects typical
 
 #### 2.3.1 Generating Project Framework
 
-1. Prepare the workspace and msOpGen input configuration file.
+1. Prepare the sub-workspace and msOpGen input configuration file.
 
     Run the following script to create the `src` subdirectory and prepare the operator definition configuration file:
 
     ```bash
     bash ~/ot_demo/msot/example/quick_start/scripts/prepare_sample.sh --sample opgen --dest ~/ot_demo/workspace/src
     cd ~/ot_demo/workspace/src/
-    ```
+   ```
 
     The message `Prepare sample successful` indicates success. This quick start provides a sample operator definition JSON file so that you can focus on tool usage. Its path is printed in the script log. For actual development, implement or edit the configuration to meet your requirements.
 
-    > [!NOTE]
-    > **Background (Optional): The msOpGen Input Configuration File**
-    >
-    > The JSON file defines structured information about the operator, including its name, inputs, and outputs. It is comparable to a C function declaration that specifies the function name, input parameters, and return types.
-    >
-    > For example, `msopgen_demo.json` defines the operator name and the names, types, and data layouts of its inputs and outputs. The tool generates the function declaration and an empty implementation containing only the name, parameters, and return value. You must implement the function body for your requirements.
+   > [!NOTE]
+   > 
+   > **Background (Optional): The msOpGen Input Configuration File**
+   > The JSON configuration file of an operator definition defines structured information such as the operator name, inputs, and outputs. It is comparable to a C function declaration that specifies the function name, parameter types, and return value types.
+   > For example, `msopgen_demo.json` in this sample defines the operator name and the names, types, and data layouts of its inputs and outputs.
+   > The tool generates the declaration code of the operator function, that is, an empty function that contains only the function name, parameters, and return value. You must implement the function body as required.
 
 2. Generate the operator code framework.
 
-    Run the following command to generate an Ascend C operator project. `-lan cpp` specifies Ascend C code, and `-c` specifies the chip SoC model:
+    Run the following command to generate an Ascend C operator project. Parameters: `-lan cpp` specifies generating Ascend C code, and `-c` specifies the chip SoC model:
 
-    ```bash
+   ```bash
     msopgen gen -i msopgen_demo.json -c ai_core-ascend${MY_STUDY_VAR_CHIP_SOC_TYPE} -lan cpp -out AddCustom
-    ```
+   ```
 
-    The message `Generation completed` indicates success. For detailed parameter descriptions, refer to the *User Guide* in the [msOpGen repository](https://gitcode.com/Ascend/msopgen).
+    The message `Generation completed` indicates success. For details about the parameters of the preceding command, see the User Guide in the [msOpGen repository](https://gitcode.com/Ascend/msopgen).
 
     > [!CAUTION]
-    > The generated operator implementation is empty and cannot perform addition. Implement the core logic as described in [2.3.2 Implementing Core Logic](#232-implementing-core-logic) before running the operator.
-
+    > 
+    > The code framework generated by the preceding command contains an empty implementation of the operator and cannot properly perform addition. Modify it as described in [2.3.2 Implementing Core Logic](#232-implementing-core-logic) before you run it.
+   
 3. View the generated results.
 
     > [!NOTE]
+    > 
     > **Background (Optional): Key Concepts**
-    >
     > Host Side: Code running on the CPU, responsible for data preprocessing, task scheduling, and operator invocation.   
     > Kernel Side: Code running on the NPU, responsible for executing the actual large-scale parallel computation logic.   
     > Tiling: Partitioning large-scale data into blocks to improve Local Memory utilization and optimize memory access efficiency.
@@ -181,21 +179,21 @@ After designing the algorithm, implement the operator. Operator projects typical
 
 #### 2.3.2 Implementing Core Logic
 
-> [!NOTE]
-> **Background (Optional): How the Operator Source Files Work Together**
->
-> `op_host/add_custom.cpp`: Implements the Tiling computation logic on the Host side and operator prototype registration.  
-> `op_kernel/add_custom_tiling.h`: Defines the data structure for the Tiling strategy.  
-> `op_kernel/add_custom.cpp`: Implements the specific computation logic of the addition operator on the Kernel side (GM→UB→vector addition→UB→GM).   
-> If you need a deeper understanding of the functions and collaboration mechanisms of the three aforementioned files, in addition to referring to the code comments, you are advised to read the <a href="https://www.hiascend.com/developer/blog/details/0239124507827469022" target="_blank">Ascend C Programming Introductory Tutorial (Pure Practical Information)</a> in detail.  
-> The helper below preserves the SoC from the generated Host file. It does not guess the current chip again or use a temporary cache shared across projects.
-
-Implement the algorithm in the three [User Extension Point] files. This tutorial uses the published addition implementation: the helper validates a supported, unedited generated template, prepares the three C++ files and the sibling `caller` sample, and records a project-local normal teaching baseline. It does not generate, build, deploy or run the project. Actual development requires your own implementation:
+In actual development, you must implement the algorithm logic in the three [User Extension Point] files. This tutorial runs the following commands to copy the published addition teaching code for a hands-on demonstration:
 
 ```bash
 cd ~/ot_demo/workspace/src/AddCustom/
 bash ~/ot_demo/msot/example/quick_start/scripts/prepare_add_demo.sh --project .
 ```
+
+The message `Prepare sample script successful` indicates success.
+> [!NOTE]
+> 
+> **Background (Optional): How the Operator Core Code Files Are Implemented**
+> `op_host/add_custom.cpp`: Implements the Tiling computation logic on the Host side and operator prototype registration.  
+> `op_kernel/add_custom_tiling.h`: Defines the data structure for the Tiling strategy.  
+> `op_kernel/add_custom.cpp`: Implements the specific computation logic of the addition operator on the Kernel side (GM→UB→vector addition→UB→GM).   
+> To gain a deeper understanding of the functions and collaboration mechanisms of the three preceding files, in addition to the code comments, you can read the <a href="https://www.hiascend.com/developer/blog/details/0239124507827469022" target="_blank">Ascend C Programming Introductory Tutorial (Pure Practical Information)</a>.  
 
 #### 2.3.3 Compiling and Deploying Operators
 
@@ -208,20 +206,18 @@ bash ~/ot_demo/msot/example/quick_start/scripts/prepare_add_demo.sh --project .
     ```
 
 2. Deploy the operator.
-
-    > [!NOTE]
-    > **What Does Operator Deployment Mean?**
-    >
-    > Deploying operators refers to registering the operator with the CANN framework. Essentially, it involves copying the binary files of the operator to a system public directory, allowing other programs to automatically discover and invoke the operator through standard interfaces (such as the CANN API) or upper-layer frameworks such as PyTorch. The `*.run` deployment package format can be simply understood as a self-extracting archive.
-
     Run the following command to deploy the operator:
 
     ```bash
     bash ./build_out/custom_opp_openEuler_aarch64.run
     ```
 
+    > [!NOTE]
+    > 
+    > **What Does Operator Deployment Mean?**
+    > Deploying an operator means registering it with the CANN framework. In essence, it copies the binary files of the operator to a public system directory so that other programs can automatically discover and invoke the operator through standard interfaces such as the CANN API or upper-layer frameworks such as PyTorch. The `*.run` deployment package format can be understood as a self-extracting archive.
 3. Add the dynamic library path.
-
+   
     After successful deployment, append the dynamic library path that the operator depends on as prompted by the terminal:
 
     ```bash
@@ -231,10 +227,9 @@ bash ~/ot_demo/msot/example/quick_start/scripts/prepare_add_demo.sh --project .
 #### 2.3.4 Verifying Operator Functionality
 
 > [!CAUTION]
-> **Notes on NPU Device Selection**
->
-> The following `run.sh` script runs the operator. By default, it uses the results of `npu-smi info` to select the first idle NPU in the displayed order.
-> To specify an NPU, use its sequence number from the device information returned by `npu-smi info` (range: [0, number of NPUs - 1]). For example: `bash ./run.sh 2`.
+> **Notes on NPU Device Selection**   
+> The following `run.sh` script actually runs the operator. By default, the script uses the query results of `npu-smi info` to select the first idle NPU in the displayed order.
+> To specify an NPU, use its sequence number from the device information returned by `npu-smi info` (value range: [0, number of NPUs - 1]). For example: `bash ./run.sh 2`.
 
 Execute the operator invocation project to verify the operator functionality (this example executes 1.0 + 2.0, with an expected result of 3.0):
 
@@ -251,7 +246,7 @@ result is:
 test pass
 ```
 
-If errors such as the following occur, use the troubleshooting table below:
+If errors such as the following occur, use the following table for troubleshooting:
 
 ```text
 aclrtSetDevice failed. ERROR: xxxxxx
@@ -260,12 +255,12 @@ Init acl failed. ERROR: 1
 
 | Symptom | Possible Cause | Action |
 |------|----------|----------|
-| No result for more than 30 seconds | The NPU is busy. | Press Ctrl+C to stop, select another idle NPU, and retry. See "Notes on NPU Device Selection" above for how to specify an NPU. |
-| ACL errors such as those above | An NPU hardware or driver problem; an unavailable or inaccessible `/dev/hisi_hdc` device; or insufficient system resources such as memory. | Resolve the device problem or use a healthy NPU and retry. See the [ACL Error Code Table](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/850/API/appdevgapi/aclcppdevg_03_1345.html) for error code details. |
+| No result for more than 30 seconds | The NPU is busy. | Press Ctrl+C to stop, select another idle NPU, and retry. For how to specify an NPU, see "Notes on NPU Device Selection" in the preceding text. |
+| The following ACL errors appear. | An NPU failure (hardware fault, driver problem, and so on).<br>An abnormal `/dev/hisi_hdc` device, for example, not mounted or no permission.<br>Insufficient system resources such as memory. | Resolve the NPU fault or switch to a normal device and retry. For the meaning of the error codes, see [ACL Error Code Table](https://gitcode.com/cann/runtime/blob/9.3.0/docs/en/api_ref/25-01_aclError.md). |
 
 ### 2.4 [Detection] Operator Anomaly Detection (msSanitizer)
 
-After developing the operator, use msSanitizer to detect serious runtime defects such as out-of-bounds memory accesses, race conditions, uninitialized variables, and synchronization errors:
+After developing the operator, use msSanitizer to detect serious runtime defects such as out-of-bounds memory accesses, race conditions, uninitialized variables, and synchronization errors. This helps you locate problems efficiently.
 
 #### 2.4.1 Preparing Detection Options and Source Code
 
@@ -277,9 +272,8 @@ bash ~/ot_demo/msot/example/quick_start/scripts/prepare_mode.sh --project . --mo
 ```
 
 The message `Successfully prepared sanitizer mode` indicates that sanitizer mode was prepared successfully.
-
 > [!NOTE]
-> The teaching defect doubles the copy length in an `AscendC::DataCopy` call (`2 * this->tileLength`). This causes an access beyond the GM allocation for `xGm`, triggering an "illegal read" error.
+> The teaching defect doubles the read length in the `AscendC::DataCopy` call in `op_kernel/add_custom.cpp` (`2 * this->tileLength`). This causes an access beyond the allocation of `xGm` in GM memory, triggering an "illegal read" error.
 
 #### 2.4.2 Recompiling and Deploying
 
@@ -298,9 +292,9 @@ mssanitizer --tool=memcheck -- bash run.sh
 If the tool outputs the following error report, it indicates that the tool ran to completion and that the constructed out-of-bounds access has been identified (the display may vary slightly between versions, which does not affect learning how to use the tool):  
 
 1. `illegal read of size 224`: Indicates an illegal read of 224 bytes.   
-2. `op_kernel/add_custom.cpp:44:9`: Indicates that the out-of-bounds access occurred at line 44 of `add_custom.cpp`.   
+2. `op_kernel/add_custom.cpp:44:9`: Indicates that the out-of-bounds access occurred at line 44 of `add_custom.cpp`.
 
-```text
+```output
 ====== ERROR: illegal read of size 224
 ======    at 0x12c0c001af00 on GM in AddCustom_ab1b6750d7f510985325b603cb06dc8b_0
 ======    in block aiv(7) on device 0
@@ -315,11 +309,11 @@ If the tool outputs the following error report, it indicates that the tool ran t
 ```
 
 > [!NOTE]
-> An operator may appear to run successfully despite memory errors. This illustrates the value of the tool: memory defects may be intermittent or remain silent without an obvious failure (silent failure). A crash may occur only under certain conditions, so functional output alone is not sufficient to identify the problem.
+> An operator may still run successfully after a memory problem occurs, which is exactly where the value of this tool lies. Memory problems are usually intermittent. In most cases, the program still runs normally even with memory anomalies, which appears as a silent failure. A sudden crash occurs only when the problem accumulates to a critical point, which makes the issue difficult to locate from the symptoms.
 
 #### 2.4.4 Restoring the Normal Sample
 
-Run the following command to restore the sample source files and kernel-side CMake configuration. The deployed operator is unchanged; explicitly rebuild and redeploy it in the next section:
+Run the following command to restore the sample source files and kernel-side CMake configuration. The deployed operator is unchanged. Rebuild and redeploy it in the next section:
 
 ```bash
 bash ~/ot_demo/msot/example/quick_start/scripts/restore_demo.sh --project ~/ot_demo/workspace/src/AddCustom
@@ -346,18 +340,17 @@ echo 1 > /proc/debug_switch
 cat /proc/debug_switch
 ```
 
-If `cat /proc/debug_switch` reports `1`, the switch is enabled. If it cannot be enabled, skip the msDebug exercise in this section.
+If `cat /proc/debug_switch` outputs `1`, the setting is successful. If it cannot be set to `1`, msDebug is unavailable, and you can only skip the msDebug exercise in this section.
 
 > [!CAUTION]
-> `/proc/debug_switch` is a virtual file under `/proc`, provided by the Ascend driver to control whether msDebug can debug operator kernels running on the NPU.
->
-> Container mounts and permission restrictions can affect access to this interface. Have an administrator configure and verify the switch on the host. An unavailable debug environment may cause errors during debugging, such as `'A' packet returned an error: 8`; this error alone does not identify the cause.
+> `/proc/debug_switch` is a virtual file in `/proc` provided by the Ascend driver. It is the NPU debugging switch interface that controls whether msDebug can debug operator kernels running on the NPU.
+> Because container mounts and permission restrictions may affect access to and modification of the driver debug switch, an administrator must operate the switch on the host and confirm its state. Otherwise, an error such as `'A' packet returned an error: 8` may be returned during debugging.  
 
 #### 2.5.2 Modifying Compilation Options and Redeploying
 
 1. Modify compilation options.
 
-    Prepare debug mode by adding `-g -O0` at the beginning of the kernel-side `CMakeLists.txt` to enable debug information and disable optimization:
+    Prepare debug mode by configuring `-g -O0` at the beginning of the kernel-side `CMakeLists.txt` to enable debug information and disable compilation optimization.
 
     ```bash
     cd ~/ot_demo/workspace/src/AddCustom
@@ -391,7 +384,7 @@ source ~/ot_demo/msot/example/quick_start/msdebug/set_kernel_obj_env.sh
     ```
 
 2. Set a breakpoint.
-
+   
     After the `(msdebug)` prompt appears, run the following command to set a breakpoint at line 34 of `add_custom.cpp`:
 
     ```text
@@ -401,11 +394,12 @@ source ~/ot_demo/msot/example/quick_start/msdebug/set_kernel_obj_env.sh
     A message beginning with `Breakpoint 1: XXX` indicates that the breakpoint was set.
 
     > [!CAUTION]
-    > If `/proc/debug_switch` is not enabled on the host, NPU kernel debugging may fail when you run the program, for example with `'A' packet returned an error: 8`. Successfully resolving a breakpoint does not by itself confirm that runtime debugging is available.
+    >
+    > If `/proc/debug_switch` was not correctly enabled on the host beforehand, setting the breakpoint may trigger a warning, and running the `run` command in the subsequent steps triggers a debugger error such as `'A' packet returned an error: 8`, which indicates that msDebug cannot work properly.
 
 3. Run the operator.
-
-    Run the following command to start the program and wait for it to hit the breakpoint:
+   
+    Run the following command to start the program and wait until it hits the breakpoint:
 
     ```text
     run
@@ -413,7 +407,7 @@ source ~/ot_demo/msot/example/quick_start/msdebug/set_kernel_obj_env.sh
 
     If the following information is displayed, the breakpoint has been hit successfully (the display may vary slightly between versions, which does not affect learning how to use the tool):
 
-    ```text
+    ```output
     Process 2799 launched: '/root/ot_demo/workspace/src/caller/build/execute_add_op' (aarch64)
     Running on NPU [0]. If this is the first run on this card, scheduling may take a few seconds; please wait...
     [Launch of Kernel AddCustom_ab1b6750d7f510985325b603cb06dc8b_0 on Device 0]
@@ -431,7 +425,7 @@ source ~/ot_demo/msot/example/quick_start/msdebug/set_kernel_obj_env.sh
     ```
 
 4. View variable values.
-
+   
     Execute the following command at the breakpoint to display all local variables in the current scope:
 
     ```text
@@ -446,7 +440,7 @@ source ~/ot_demo/msot/example/quick_start/msdebug/set_kernel_obj_env.sh
 
 #### 2.5.5 Restoring Debug Preparation
 
-Run the following command to restore the sample source files and kernel-side CMake configuration. The deployed operator is unchanged; explicitly rebuild and redeploy it in the next section:
+Run the following command to restore the sample source files and kernel-side CMake configuration. The deployed operator is unchanged. Rebuild and redeploy it in the next section:
 
 ```bash
 bash ~/ot_demo/msot/example/quick_start/scripts/restore_demo.sh --project ~/ot_demo/workspace/src/AddCustom
@@ -456,13 +450,13 @@ The message `Successfully restored source files` indicates success.
 
 ### 2.6 [Tuning] Analyzing Operator Performance (msOpProf)
 
-If operator performance does not meet expectations, use msOpProf to collect runtime performance data for detailed analysis and optimization across Ascend hardware platforms.
+If operator performance does not meet expectations, use msOpProf to collect runtime performance data for in-depth analysis and optimization, ensuring that the operator runs efficiently on different Ascend hardware platforms.
 
 #### 2.6.1 Modifying Compilation Options and Recompiling/Deploying
 
 1. Modify compilation options.
-
-    Prepare profile mode by adding `-g` at the beginning of the kernel-side `CMakeLists.txt` to enable symbol information while preserving the project's existing optimization policy:
+   
+    Prepare profile mode by configuring `-g` at the beginning of the kernel-side `CMakeLists.txt` to enable symbol information while preserving the existing optimization policy of the project:
 
     ```bash
     cd ~/ot_demo/workspace/src/AddCustom
@@ -470,13 +464,11 @@ If operator performance does not meet expectations, use msOpProf to collect runt
     ```
 
     The message `Successfully prepared profile mode` indicates success.
-
     > [!NOTE]
+    > 
     > **Background (Optional): Why Different Tools Use Different `-O` Optimization Levels**
-    >
-    > `-O0` disables most compiler optimizations, making execution during debugging more closely follow the source structure and simplifying breakpoint setting, single-stepping, and variable inspection. Debug symbols must still be generated using `-g`.
-    >
-    > `-O2` enables more compiler optimizations. When single-stepping in a debugger, execution may skip source lines, multiple source lines may map to the same execution location, or functions may be inlined. Performance may differ severalfold from an `-O0` build. Performance analysis should use the same optimization configuration as the production deployment, typically `-O2` or the project's default optimization configuration. Avoid retaining debugging mode's `-O0`, which may cause the collected results to differ from actual production performance.
+    > `-O0` disables most compiler optimizations, which makes execution during debugging closer to the source structure and simplifies breakpoint setting, single-stepping, and variable inspection. Debug symbols must still be generated by using `-g`.
+    > `-O2` enables more compiler optimizations. When you single-step in a debugger, the execution may skip source lines, multiple source lines may map to the same execution location, or functions may be inlined. Performance may differ severalfold from an `-O0` build. For performance analysis, use the same optimization configuration as the formal deployment version, typically `-O2` or the default optimization configuration of the project. Do not retain `-O0` from debug mode. Otherwise, the collected results deviate from actual runtime performance.
 
 2. Recompile and deploy the operator.
 
@@ -488,13 +480,10 @@ If operator performance does not meet expectations, use msOpProf to collect runt
 #### 2.6.2 Starting Simulation and On-Board Collection
 
 > [!NOTE]
-> **Differences Between Simulation and On-Board Profiling**
->
-> Simulation provides stable, preliminary analysis of instruction traces and code hotspots without requiring a physical NPU, but has limited accuracy for hardware-dependent behavior such as memory access latency and bandwidth bottlenecks.
->
-> On-board profiling runs the operator on a physical device to capture actual execution time, pipe utilization, memory bandwidth, cache behavior, and other hardware characteristics.
->
-> Combine both methods for efficient, comprehensive performance analysis.
+> **Differences Between Simulation and On-Board Profiling**   
+> Simulation: Provides stable preliminary analysis of instruction stream tracing, code hotspot localization, and other aspects without requiring a compute device, but its simulation accuracy for hardware-related behavior such as memory access latency and bandwidth bottlenecks is limited.  
+> On-board: By running on an actual device, accurately captures real hardware characteristics such as operator execution time, Pipe usage, memory bandwidth, and cache behavior.  
+> In actual development, you are advised to combine both methods to achieve efficient, comprehensive performance diagnosis.
 
 1. Perform simulator performance profiling.
 
@@ -502,9 +491,8 @@ If operator performance does not meet expectations, use msOpProf to collect runt
     cd ~/ot_demo/workspace/src/caller/build
     msopprof simulator --soc-version=Ascend${MY_STUDY_VAR_CHIP_SOC_TYPE} --output=./msopprof_output_sim ./execute_add_op
     ```
-
-    The message `Op profiling finish.` indicates success. See the path following `Profiling results saved in` in the log for the results.
-
+    
+    The message `Op profiling finish.` indicates success. See the path after `Profiling results saved in` in the log for the results.
 2. Perform on-board performance profiling.
 
     ```bash
@@ -512,42 +500,46 @@ If operator performance does not meet expectations, use msOpProf to collect runt
     msopprof --output=./msopprof_output_npu ./execute_add_op
     ```
 
-    The message `Op profiling finish.` indicates success. See the path following `Profiling results saved in` in the log for the results.
+    The message `Op profiling finish.` indicates success. See the path after `Profiling results saved in` in the log for the results.
 
 #### 2.6.3 Viewing Performance Data Results
 
-The tool generates `.csv` and `.bin` result files in the directory specified by `--output`:
+The tool generates `.csv` and `.bin` result files in the specified `--output` directory:
 
-- CSV files   
+- CSV files
 
-  For example, `MemoryUB.csv` contains the following information. The task is divided evenly among 8 blocks, all scheduled on vector cores. Block 0 has higher bandwidth (1.02 GB/s) than Block 1 (0.77 GB/s). A large difference may indicate an opportunity for optimization:
+    For example, open `MemoryUB.csv` to view the following information:
 
-  | block_id | sub_block_id | aiv_time(us) | aiv_total_cycles | aiv_ub_read_bw_vector(GB/s) | aiv_ub_write_bw_vector(GB/s) |
-  |:--------:|:------------:|:------------:|:----------------:|:---------------------------:|:----------------------------:|
-  |    0     |   vector0    |  7.456666  |      13422      |          1.023164           |           0.511582           | 
-  |    1     |   vector0    |  9.914444  |      17846      |          0.769523           |           0.384762           | 
-  |    2     |   vector0    |  10.001111 |      18002      |          0.762855           |           0.381427           | 
-  |    3     |   vector0    |  9.684444  |      17432      |          0.787799           |           0.393899           | 
-  |    4     |   vector0    |  9.747222  |      17545      |          0.782725           |           0.391363           | 
-  |    5     |   vector0    |  9.062222  |      16312      |          0.84189            |           0.420945           | 
-  |    6     |   vector0    |  9.293889  |      16729      |          0.820904           |           0.410452           | 
-  |    7     |   vector0    |  8.658889  |      15586      |          0.881105           |           0.440553           | 
+    The data shows that the task is evenly divided into 8 blocks, all of which are scheduled to the Vector Core. For example, the bandwidth of Block 0 (1.02 GB/s) is significantly higher than that of Block 1 (0.77 GB/s). A large difference indicates possible room for optimization:
+
+    | block_id | sub_block_id | aiv_time(μs) | aiv_total_cycles | aiv_ub_read_bw_vector(GB/s) | aiv_ub_write_bw_vector(GB/s) |
+    |:--------:|:------------:|:------------:|:----------------:|:---------------------------:|:----------------------------:|
+    |    0     |   vector0    |  7.456666  |      13422      |          1.023164           |           0.511582           |
+    |    1     |   vector0    |  9.914444  |      17846      |          0.769523           |           0.384762           |
+    |    2     |   vector0    |  10.001111 |      18002      |          0.762855           |           0.381427           |
+    |    3     |   vector0    |  9.684444  |      17432      |          0.787799           |           0.393899           |
+    |    4     |   vector0    |  9.747222  |      17545      |          0.782725           |           0.391363           |
+    |    5     |   vector0    |  9.062222  |      16312      |          0.84189            |           0.420945           |
+    |    6     |   vector0    |  9.293889  |      16729      |          0.820904           |           0.410452           |
+    |    7     |   vector0    |  8.658889  |      15586      |          0.881105           |           0.440553           |
 
 - BIN files
 
-  Open these files in MindStudio Insight for graphical performance views, such as compute and memory heatmaps, cache heatmaps, and code hotspot maps.
+    Open these files in MindStudio Insight for graphical performance views, such as compute memory heatmaps, cache heatmaps, and operator code hotspot maps.
 
-  > [!NOTE]
-  > 
-  > To experience visual chart viewing, refer to the <a href="https://gitcode.com/Ascend/msinsight/blob/master/docs/en/install_guide/mindstudio_insight_install_overview.md" target="_blank">MindStudio Insight Tool Documentation</a> to install the Insight tool.
+    > [!NOTE]
+    >
+    > To try the visual chart views, refer to the <a href="https://gitcode.com/Ascend/msinsight/blob/26.3.0/docs/en/install_guide/mindstudio_insight_install_overview.md" target="_blank">MindStudio Insight Tool Documentation</a> to install the Insight tool.
 
 #### 2.6.4 Restoring Profile Preparation
 
-Restore the sample source configuration. The deployed operator and profiling results are unchanged. To run the restored normal operator, explicitly rebuild and redeploy it:
+Restore the source configuration of the demo sample. The deployed operator and the collection results remain unchanged. To use the restored normal operator, you must rebuild and redeploy it:
 
 ```bash
 bash ~/ot_demo/msot/example/quick_start/scripts/restore_demo.sh --project ~/ot_demo/workspace/src/AddCustom
 ```
+
+The message `Successfully restored source files` indicates success.
 
 ### 2.7 [Completion] Advanced Learning Path
 
@@ -571,19 +563,19 @@ Refer to the `AddCustom` example in this tutorial and try to independently imple
 
 **Step 2: Diving into Tools: Mastering the Advanced Features of Each Tool**  
 
-This tutorial only covers the introductory usage of each tool. Each tool offers richer advanced capabilities. You are advised to consult the *User Guide* of the corresponding repository as needed for in-depth learning:
+This tutorial covers only the introductory usage of each tool. Each tool provides richer advanced capabilities. You are advised to consult the User Guide and other documents in the corresponding repository as needed for in-depth learning:
 
 | Tool | Advanced Capabilities |
 |------|--------------|
-| [msKPP](https://gitcode.com/Ascend/mskpp/blob/master/docs/en/user_guide/mskpp_user_guide.md) | Modeling cache hit rates and on-the-fly conversion, comparing the performance of multiple Tiling strategies, and more. |
-| [msOpGen](https://gitcode.com/Ascend/msopgen/blob/master/docs/en/user_guide/msopgen_user_guide.md) | Complex operator template customization, project generation for multi-input multi-output operators, and so on. |
-| [msSanitizer](https://gitcode.com/Ascend/mssanitizer/blob/master/docs/en/user_guide/mssanitizer_user_guide.md) | More detection modes such as race condition detection, synchronization anomaly diagnosis, and uninitialized variable checking. |
-| [msDebug](https://gitcode.com/Ascend/msdebug/blob/master/docs/en/user_guide/msdebug_user_guide.md) | Advanced debugging techniques such as memory viewing, core switching, and parsing Core dump files. |
-| [msOpProf](https://gitcode.com/Ascend/msopprof/blob/master/docs/en/user_guide/msopprof_user_guide.md) | Visual performance analysis combined with [MindStudio Insight](https://gitcode.com/Ascend/msinsight/blob/master/docs/en/install_guide/mindstudio_insight_install_overview.md), including compute memory heatmaps, cache heatmaps, and code hotspot maps. |
+| [msKPP](https://gitcode.com/Ascend/mskpp/blob/26.3.0/docs/en/user_guide/mskpp_user_guide.md) | Modeling cache hit rates and on-the-fly conversion, comparing the performance of multiple Tiling strategies, and more. |
+| [msOpGen](https://gitcode.com/Ascend/msopgen/blob/26.3.0/docs/en/user_guide/msopgen_user_guide.md) | Complex operator template customization, project generation for multi-input multi-output operators, and so on. |
+| [msSanitizer](https://gitcode.com/Ascend/mssanitizer/blob/26.3.0/docs/en/user_guide/mssanitizer_user_guide.md) | More detection modes such as race condition detection, synchronization anomaly diagnosis, and uninitialized variable checking. |
+| [msDebug](https://gitcode.com/Ascend/msdebug/blob/26.3.0/docs/en/user_guide/msdebug_user_guide.md) | Advanced debugging techniques such as memory viewing, core switching, and parsing Core dump files. |
+| [msOpProf](https://gitcode.com/Ascend/msopprof/blob/26.3.0/docs/en/user_guide/msopprof_user_guide.md) | Visual performance analysis combined with [MindStudio Insight](https://gitcode.com/Ascend/msinsight/blob/26.3.0/docs/en/install_guide/mindstudio_insight_install_overview.md), including compute memory heatmaps, cache heatmaps, and code hotspot maps. |
 
 **Step 3: Applying the Toolchain to Real Workloads: From Learning to Production**
 
-Study the [Ascend C Programming Guide (Official Tutorial)](https://www.hiascend.com/zh/ascend-c?utm_source=cann&utm_medium=article&utm_campaign=alll) to build a systematic understanding of multi-level pipelining, data layouts, and memory management. Then apply the toolchain to developing and tuning operators for real workloads, progressing from prototype validation to production delivery.
+Study the [Ascend C Programming Guide (Official Tutorial)](https://www.hiascend.com/en-sg/ascend-c?utm_source=cann&utm_medium=article&utm_campaign=alll) in depth to systematically master core concepts such as multi-level pipelining, data layout, and memory management. On this basis, try applying the toolchain to the development and tuning of operators for actual services, and gradually build complete capabilities from prototype validation to production-grade delivery.
 
 ## 3. FAQ
 
@@ -604,7 +596,7 @@ gmake[1]: *** [CMakeFiles/Makefile2:83: CMakeFiles/execute_add_op.dir/all] Error
 
 **Root Cause**
 
-During operator deployment, `op_api/include/aclnn_add_custom.h` was not deployed to the correct location, resulting in the header file not being found. One possible reason is that the environment variable `ASCEND_CUSTOM_OPP_PATH` exists in the environment, and its value is either incorrect or contains multiple colon-separated paths. However, when deploying the header file, it is only successfully copied to the first path, and subsequent directories are not deployed.
+During operator deployment, `op_api/include/aclnn_add_custom.h` was not deployed to the correct location, resulting in the header file not being found. One possible reason is that the environment variable `ASCEND_CUSTOM_OPP_PATH` exists in the environment, and its value is incorrect or contains multiple colon-separated paths. However, when deploying the header file, the tool copies it only to the first path successfully and does not deploy it to the subsequent directories.
 
 **Solution**
 
@@ -638,7 +630,7 @@ WARNING:  Unable to resolve breakpoint to any actual locations.
 
 **Root Cause**
 
-The specified line may be blank, contain a comment, or otherwise have no executable code where a breakpoint can be resolved. Also check the debug switch and runtime prerequisites described in the next section.
+The specified breakpoint line may be a blank line, a comment, or another line where a breakpoint cannot be set, or `/proc/debug_switch` was not set successfully. For the solution, see the next section.
 
 **Solution**
 
@@ -658,4 +650,4 @@ This error indicates that a debug launch request failed. Possible causes include
 
 **Solution**
 
-Container mounts and permission restrictions may affect access to and modification of `/proc/debug_switch`. An administrator should configure the switch on the host and confirm that its state is `1`. If the switch is enabled but debugging still fails, use the relevant logs to further investigate device access permissions and compatibility between the driver and debugging components.
+Container mounts and permission restrictions may affect access to and modification of `/proc/debug_switch`. An administrator should operate the switch on the host and confirm that its state is `1`. If the switch is enabled but debugging still fails, use the relevant logs to further investigate device access permissions and the compatibility of the driver and debugging components.

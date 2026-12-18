@@ -92,9 +92,9 @@
 
   <rect x="16" y="248" width="928" height="36" rx="10" fill="url(#footerBg)" filter="url(#shadow)" stroke="#e2e8f0" stroke-width="1"/>
 
-  <text x="305" y="271" text-anchor="end" fill="#1e40af" font-size="13" font-weight="bold">For Ascend NPU</text>
-  <circle cx="325" cy="266" r="2.5" fill="#94a3b8"/>
-  <text x="429" y="271" text-anchor="middle" fill="#1e40af" font-size="13" font-weight="bold">High-perf operator development</text>
-  <circle cx="530" cy="266" r="2.5" fill="#94a3b8"/>
-  <text x="547" y="271" text-anchor="start" fill="#1e40af" font-size="13" font-weight="bold">Full lifecycle toolchain coverage</text>
+  <text x="157.5" y="271" text-anchor="start" fill="#1e40af" font-size="13" font-weight="bold">For Ascend NPUs</text>
+  <circle cx="287.3" cy="266" r="2.5" fill="#94a3b8"/>
+  <text x="307.8" y="271" text-anchor="start" fill="#1e40af" font-size="13" font-weight="bold">High-performance operator development</text>
+  <circle cx="581.1" cy="266" r="2.5" fill="#94a3b8"/>
+  <text x="601.6" y="271" text-anchor="start" fill="#1e40af" font-size="13" font-weight="bold">Full-lifecycle toolchain coverage</text>
 </svg>

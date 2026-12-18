@@ -16,6 +16,7 @@ Before starting the installation, ensure that the server meets the following req
 | **Executing user** | Start the container with an ordinary user account. | Run `whoami`. It returns a non-`root` username. |
 | **Script execution** | Python 3 installed (any version) | Run `python3 -V`. If version information is output, it is installed. |
 | **Network communication** | curl installed (any version) | Run `curl -V`. If version information is output, it is installed. |
+| **Device query** | lspci installed (any version) | Run `lspci --version`. If version information is output, it is installed. |
 
 > 👉 After confirming that the prerequisites are met, if the environment has public network access, you can run all subsequent commands directly by **Copy/Paste** without manual input or concatenation, to avoid command execution failures caused by input errors.
 
@@ -78,7 +79,7 @@ Run the following command on the host machine. When prompted, confirm the contai
 
 **Expected output**: If a message similar to the following appears and you stay at the root Shell prompt, the container started successfully:
 
-```text
+```output
 Welcome to 5.10.0-60.139.0.166.oe2203.aarch64
 
 System information as of time:  Mon Jun 29 15:21:01 UTC 2026
@@ -160,7 +161,7 @@ The current user may not be added to the Docker user group. Run the following co
 sudo usermod -aG docker <username>
 ```
 
-After running the command, log out and log in to the current user session again, or run `newgrp docker` to make the user group change take effect immediately. You are advised not to use the root identity for daily operations.
+After running the command, log out and log back in as the current user, or run `newgrp docker` to make the user group change take effect immediately. You are advised not to use the root identity for daily operations.
 
 ## 8. Solutions for Intranet Environments Without Public Network Access
 

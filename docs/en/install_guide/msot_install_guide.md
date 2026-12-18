@@ -6,7 +6,7 @@
 
 This toolchain is integrated into CANN. If CANN is already installed and you do not need to update this tool, you can use it directly without installing it as described in this document.
 
-If CANN is not yet installed in your environment, refer to [CANN Quick Installation](https://www.hiascend.com/cann/download) to install the Ascend NPU driver and CANN software (including the Toolkit and ops packages), and configure the environment variables.
+If CANN is not yet installed in your environment, refer to [CANN Quick Installation](https://www.hiascend.com/en-sg/cann/download) to install the Ascend NPU driver and CANN software (including the Toolkit and ops packages), and configure the environment variables.
 
 If you need to upgrade this tool separately or use the latest version, you can install it using any of the following methods: [online installation](#21-online-installation), [offline installation](#22-offline-installation), or [source code installation](#23-source-code-installation).
 
@@ -14,11 +14,11 @@ If you need to upgrade this tool separately or use the latest version, you can i
 
 ### 2.1 Online Installation
 
-If your device has internet access, you can complete the download and installation of a single tool with one command, and you can freely choose to install some or all of the tools. Refer to the MindStudio [download](https://www.hiascend.com/developer/software/mindstudio/download) page on the Ascend community website, select the corresponding CANN version, select "Operator Development" as the usage scenario, and select "Online Installation" as the installation method. The system will guide you through the subsequent operations.
+If your device has internet access, you can complete the download and installation of a single tool with one command, and you can freely choose to install some or all of the tools. Refer to the MindStudio [download](https://www.hiascend.com/en-sg/developer/software/mindstudio/download) page on the Ascend community website, select the corresponding CANN version, select "Operator Development" as the usage scenario, and select "Online Installation" as the installation method. The system will guide you through the subsequent operations.
 
 ### 2.2 Offline Installation
 
-For devices in an environment without internet access, such as an enterprise intranet, first download the complete offline installation package on a machine with internet access, and then transfer it to the target device for installation. Refer to the MindStudio [download](https://www.hiascend.com/developer/software/mindstudio/download) page on the Ascend community website, select the corresponding CANN version, select "Operator Development" as the usage scenario, and select "Offline Installation" as the installation method to obtain the corresponding installation package and operation guide.
+For devices in an environment without internet access, such as an enterprise intranet, first download the complete offline installation package on a machine with internet access, and then transfer it to the target device for installation. Refer to the MindStudio [download](https://www.hiascend.com/en-sg/developer/software/mindstudio/download) page on the Ascend community website, select the corresponding CANN version, select "Operator Development" as the usage scenario, and select "Offline Installation" as the installation method to obtain the corresponding installation package and operation guide.
 
 ### 2.3 Source Code Installation
 
@@ -39,7 +39,7 @@ After you enter the interactive shell of the container opened by `ctr_in.py`, ru
 
 ```bash
 cd ~
-git clone https://gitcode.com/Ascend/msot.git
+git clone https://gitcode.com/Ascend/msot.git -b 26.3.0
 ```
 
 #### 2.3.2 Performing Compilation
@@ -83,10 +83,11 @@ Copy the run package to the runtime environment (copying is not required for loc
 ./ascend-mindstudio-operator-tools_*.run --install
 ```
 
-During installation, if an older version of the tool already exists in the environment, you will be prompted to replace it: enter `y` and press Enter to perform an overwrite installation.    
+During installation, if an older version of the tool already exists in the environment, you will be prompted to replace it: enter `y` and press Enter to perform an overwrite installation.
+
 If output similar to the following is displayed, the installation is successful:
 
-```text
+```output
 [mindstudio-operator-tools] [2026-03-02 12:16:42] [INFO]: all subpackage installed succeed
 [mindstudio-operator-tools] [2026-03-02 12:16:42] [INFO]: InstallPath: /usr/local/Ascend/cann-xxx
 [mindstudio-operator-tools] [2026-03-02 12:16:42] [INFO]: mindstudio-operator-tools package install success! The new version takes effect immediately.
@@ -117,7 +118,7 @@ You can uninstall it using the following command:
 
 If the output is similar to the following, the uninstallation is successful:
 
-```text
+```output
 [mindstudio-operator-tools] [2026-03-02 12:18:24] [INFO]: all subpackage uninstalled succeed
 [mindstudio-operator-tools] [2026-03-02 12:18:24] [INFO]: mindstudio-operator-tools uninstall success!
 [mindstudio-operator-tools] [2026-03-02 12:18:24] [INFO]: End Time: 2026-03-02 12:18:24
@@ -125,7 +126,7 @@ If the output is similar to the following, the uninstallation is successful:
 
 > [!NOTE]
 > 
-> Uninstallation Path Description
+> **Uninstallation Path Description**
 > 
 > By default, it will be uninstalled from the `$HOME/Ascend` directory. If a custom path was specified using `--install-path` during installation,
 > the same path must also be specified during uninstallation, for example:
@@ -152,7 +153,7 @@ export LD_LIBRARY_PATH=$ASCEND_HOME_PATH/lib64:$LD_LIBRARY_PATH
 
 If `--install-path` is used to specify a custom path, replace `$HOME/Ascend` with the corresponding installation path.
 
-### 3.2 How to Uninstall When the RUN Package Has Been Deleted
+### 3.2 How to Uninstall When the Run Package Has Been Deleted
 
 You can perform the uninstallation by using the uninstall script in the installation directory:
 
