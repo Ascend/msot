@@ -18,6 +18,7 @@ English | [简体中文](./README.md)
 
 <span style="font-size:14px;">
 
+🔹 **[Dec 19, 2026]**: MindStudio Operator Tools 26.3.0 is released with improved offline local build and dependency download capabilities, a simplified quick start experience, and comprehensive upgrades to all sub-tools. For details, see [Release Notes](https://gitcode.com/Ascend/msot/releases/tag/tag_MindStudio_26.3.0.B090_001).  
 🔹 **[Dec 31, 2025]**: MindStudio Operator Tools fully open-sourced
 
 </span>
