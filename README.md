@@ -18,6 +18,7 @@
 
 <span style="font-size:14px;">
 
+🔹 **[2026.12.19]**：MindStudio Operator Tools 26.3.0 版本发布，完善离线本地构建与依赖拉取能力，简化快速入门体验，各子工具能力全面升级，详情请参见《[版本说明](https://gitcode.com/Ascend/msot/releases/tag/tag_MindStudio_26.3.0.B090_001)》。  
 🔹 **[2025.12.31]**：MindStudio 算子开发工具链全面开源
 
 </span>
