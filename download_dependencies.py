@@ -66,7 +66,7 @@ class DependencyManager:
         return result.returncode == 0, (result.stderr or "").strip()
 
     def _fetch_revision(self, mod_dir, revision):
-        """只拉取指定分支/标签（浅层），避免 --tags --all 拉取整个仓库（如 msdebug）导致极慢。"""
+        """只拉取指定分支/标签（浅层），避免 --tags --all 拉取整个仓库导致极慢。"""
         # build.py 会传入 origin/<branch> 形式，去掉远端前缀后才能拼出远端分支名
         name = revision[len("origin/"):] if revision.startswith("origin/") else revision
         refs = [revision] if revision.startswith("refs/") else \
@@ -96,13 +96,8 @@ class DependencyManager:
 
         logging.info(f"Download submodule: {path}")
         if self.args.revision:
-            if Path(path).name == "msdebug":
-                # msdebug 为 LLVM 大仓，只拉取指定分支/标签，避免全量 fetch 极慢
-                self._checkout_revision(mod_dir, self.args.revision)
-            else:
-                self._exec_shell_cmd(["git", "config", "remote.origin.fetch", "+refs/heads/*:refs/remotes/origin/*"], cwd=mod_dir)
-                self._exec_shell_cmd(["git", "fetch", "--tags", "--all"], cwd=mod_dir)
-                self._exec_shell_cmd(["git", "checkout", self.args.revision], cwd=mod_dir)
+            # 所有子模块都只拉取指定分支/标签，避免 fetch --tags --all 拉取整个仓库
+            self._checkout_revision(mod_dir, self.args.revision)
 
         cmd = [sys.executable, script.name] + (
             ["-r", self.args.revision] if self.args.revision else []) + self.args.command

@@ -163,6 +163,14 @@ class BuildManager:
     def run(self):
         os.chdir(self.project_root)
 
+        # 注入构建优化工具链，使顶层及其拉起的子项目共享统一的构建配置。
+        # 顶层和各子项目是多层独立的 CMake 配置，通过环境变量传递工具链，
+        # 所有子进程自动继承，无需逐层修改子项目 CMakeLists。
+        # 如果调用方已显式指定 CMAKE_TOOLCHAIN_FILE，则尊重调用方设置。
+        toolchain_file = self.project_root / "cmake" / "script" / "msot_toolchain.cmake"
+        if toolchain_file.exists() and not os.environ.get("CMAKE_TOOLCHAIN_FILE"):
+            os.environ["CMAKE_TOOLCHAIN_FILE"] = str(toolchain_file)
+
         whl_version = self.parsed_arguments.whl_version
         if whl_version:
             os.environ['WHL_VERSION'] = whl_version
@@ -219,10 +227,12 @@ class BuildManager:
                 )
                 version_file.write_text(sanitized)
 
+        # 不同构建目录分别通过 MSOT_TOP_BUILD_DIR 告知子项目顶层共享配置的位置。
         if 'test' in self.parsed_arguments.command:
             # -------------------- 单元测试 --------------------
             unit_test_build_dir = self.project_root / "build_ut"
             unit_test_build_dir.mkdir(exist_ok=True)
+            os.environ["MSOT_TOP_BUILD_DIR"] = str(unit_test_build_dir)
             os.chdir(unit_test_build_dir)
 
             self._execute_command([
@@ -234,6 +244,7 @@ class BuildManager:
             # -------------------- 产品构建 --------------------
             product_build_dir = self.project_root / "build"
             product_build_dir.mkdir(exist_ok=True)
+            os.environ["MSOT_TOP_BUILD_DIR"] = str(product_build_dir)
             os.chdir(product_build_dir)
 
             # 始终显式传递 MSOT_EXCLUDE_TOOLS，包括空值；否则 CMake 会复用

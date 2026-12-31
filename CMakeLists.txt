@@ -69,6 +69,63 @@ if(MSOT_EXCLUDE_TOOLS_NORMALIZED)
     message(STATUS "Exclude msOT sub-tools: ${MSOT_EXCLUDE_TOOLS_NORMALIZED}")
 endif()
 
+# msopprof 与 mssanitizer 复用同一份 LLVM 源码与编译参数，顶层只构建一次
+# llvm-symbolizer；共享目标在子工具目标之前定义，使低并行度下优先调度，
+# 避免子项目先占满 job slot 后等待共享 stamp 造成死锁。
+set(MSOT_SHARED_LLVM_ENABLED FALSE)
+set(MSOT_SHARED_LLVM_CONFIG "${CMAKE_CURRENT_BINARY_DIR}/msot_shared_llvm.cmake")
+if(MSOT_TOOLCHAIN_ACTIVE)
+    list(FIND MSOT_EXCLUDED_TOOL_LIST "msopprof" MSOT_MSOPPROF_EXCLUDED_INDEX)
+    list(FIND MSOT_EXCLUDED_TOOL_LIST "mssanitizer" MSOT_MSSANITIZER_EXCLUDED_INDEX)
+    if(MSOT_MSOPPROF_EXCLUDED_INDEX EQUAL -1 AND MSOT_MSSANITIZER_EXCLUDED_INDEX EQUAL -1)
+        set(MSOT_LLVM_SRC "")
+        if(EXISTS "${ROOT_DIR}/msopprof/thirdparty/llvm-project/llvm/CMakeLists.txt")
+            set(MSOT_LLVM_SRC "${ROOT_DIR}/msopprof/thirdparty/llvm-project/llvm")
+        elseif(EXISTS "${ROOT_DIR}/mssanitizer/thirdparty/llvm-project/llvm/CMakeLists.txt")
+            set(MSOT_LLVM_SRC "${ROOT_DIR}/mssanitizer/thirdparty/llvm-project/llvm")
+        endif()
+        if(MSOT_LLVM_SRC)
+            set(MSOT_SHARED_LLVM_ENABLED TRUE)
+        endif()
+    endif()
+endif()
+if(MSOT_SHARED_LLVM_ENABLED)
+    include(ExternalProject)
+    set(MSOT_SHARED_LLVM_BINARY_DIR "${CMAKE_CURRENT_BINARY_DIR}/shared_llvm_symbolizer")
+    set(MSOT_SHARED_LLVM_SYMBOLIZER "${MSOT_SHARED_LLVM_BINARY_DIR}/bin/llvm-symbolizer")
+    set(MSOT_SHARED_LLVM_CXX_FLAGS
+        "-s -pie -Wl,-z,relro -Wl,-z,now -Wl,-z,noexecstack -Wall -fPIC -fPIE -fstack-protector-all -D_FORTIFY_SOURCE=2 -ftrapv -fstack-check")
+    set(MSOT_SHARED_LLVM_STAMP_DIR
+        "${CMAKE_CURRENT_BINARY_DIR}/msot_shared_llvm_symbolizer-stamp")
+    set(MSOT_SHARED_LLVM_READY_STAMP
+        "${MSOT_SHARED_LLVM_STAMP_DIR}/msot_shared_llvm_symbolizer-done")
+    ExternalProject_Add(msot_shared_llvm_symbolizer
+        SOURCE_DIR "${MSOT_LLVM_SRC}"
+        BINARY_DIR "${MSOT_SHARED_LLVM_BINARY_DIR}"
+        STAMP_DIR "${MSOT_SHARED_LLVM_STAMP_DIR}"
+        CMAKE_ARGS
+            -DCMAKE_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}
+            -DCMAKE_BUILD_TYPE=Release
+            -DLLVM_TARGETS_TO_BUILD=host
+            -DLLVM_BUILD_TOOLS=NO
+            -DLLVM_BUILD_LLVM_DYLIB=YES
+            "-DCMAKE_CXX_FLAGS=${MSOT_SHARED_LLVM_CXX_FLAGS}"
+            -DCMAKE_SKIP_RPATH=TRUE
+            -DLLVM_ENABLE_ZSTD=OFF
+            -DCMAKE_CXX_COMPILER_LAUNCHER=${CMAKE_CXX_COMPILER_LAUNCHER}
+            -DCMAKE_C_COMPILER_LAUNCHER=${CMAKE_C_COMPILER_LAUNCHER}
+            -DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}
+        BUILD_COMMAND $(MAKE) llvm-symbolizer
+        INSTALL_COMMAND ""
+    )
+    # 供子项目读取共享产物路径和完成标记路径。
+    file(WRITE "${MSOT_SHARED_LLVM_CONFIG}"
+        "set(MSOT_SHARED_LLVM_SYMBOLIZER \"${MSOT_SHARED_LLVM_SYMBOLIZER}\")\n"
+        "set(MSOT_SHARED_LLVM_READY_STAMP \"${MSOT_SHARED_LLVM_READY_STAMP}\")\n")
+else()
+    file(REMOVE "${MSOT_SHARED_LLVM_CONFIG}")
+endif()
+
 # 只 include 未排除的子工具模块。被排除模块不会创建对应 package_* target，
 # 因而既不会构建，也不会作为 package_msot 的前置依赖。
 set(MSOT_PACKAGE_TARGETS "")
@@ -81,7 +138,9 @@ foreach(TOOL_NAME IN LISTS MSOT_VALID_TOOLS)
         message(STATUS "Skip msOT sub-tool target: ${TOOL_NAME}")
     endif()
 endforeach()
-if(MSOT_NO_GIT AND TARGET package_msopprof AND TARGET package_mssanitizer)
+
+# 回退路径：未启用共享 LLVM 构建时保留串行顺序，避免并发写入共享 LLVM 的 Git 钩子。
+if(MSOT_NO_GIT AND TARGET package_msopprof AND TARGET package_mssanitizer AND NOT MSOT_SHARED_LLVM_ENABLED)
     add_dependencies(package_mssanitizer package_msopprof)
 endif()
 
@@ -166,4 +225,8 @@ add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/package.flag
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
 )
 # ALL 目标也只挂未排除子工具，避免 excluded 子工具在默认 make 中被构建。
-add_custom_target(package_msot ALL DEPENDS ${MSOT_PACKAGE_TARGETS} ${CMAKE_CURRENT_BINARY_DIR}/package.flag)
+set(MSOT_PACKAGE_DEPENDS ${MSOT_PACKAGE_TARGETS} ${CMAKE_CURRENT_BINARY_DIR}/package.flag)
+if(MSOT_SHARED_LLVM_ENABLED)
+    list(INSERT MSOT_PACKAGE_DEPENDS 0 msot_shared_llvm_symbolizer)
+endif()
+add_custom_target(package_msot ALL DEPENDS ${MSOT_PACKAGE_DEPENDS})
